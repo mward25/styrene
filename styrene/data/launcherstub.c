@@ -31,17 +31,14 @@ static const WCHAR BASH_RELPATH[] = L"usr\\bin\\bash.exe";
 static const WCHAR CYGWIN_STYLE_MSYSTEM[] = L"MSYS2";
 static const WCHAR CYGWIN_STYLE_BIN_SUBPATH[] = L"\\usr\\bin";
 
-#if defined(_WIN64)
-static const WCHAR NATIVE_MSYSTEM[] = L"MINGW64";
-static const WCHAR NATIVE_BIN_SUBPATH[] = L"\\mingw64\\bin";
-#elif defined(_WIN32)
-static const WCHAR NATIVE_MSYSTEM[] = L"MINGW32";
-static const WCHAR NATIVE_BIN_SUBPATH[] = L"\\mingw32\\bin";
-#else
-#error "_WIN64 or _WIN32 is required." 
-#endif
+// NATIVE_MSYSTEM/NATIVE_BIN_SUBPATH identify the MSYS2 build target
+// (MINGW64, MINGW32, UCRT64, CLANG64, CLANGARM64, ...) this launcher
+// was built for. They're supplied by styrene itself via config.h,
+// since that's the only place which reliably knows which of the
+// several native environments the bundle was built from.
+static const WCHAR NATIVE_MSYSTEM[] = LAUNCHER_NATIVE_MSYSTEM;
+static const WCHAR NATIVE_BIN_SUBPATH[] = LAUNCHER_NATIVE_BIN_SUBPATH;
 
- 
 // Environment init {{{1
 
 
@@ -488,7 +485,7 @@ wWinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance,
         create_flags = 0;
     }
     si.dwFlags = STARTF_TITLEISAPPID
-        | STARTF_FORCEONFEEDBACK 
+        | STARTF_FORCEONFEEDBACK
         | STARTF_USESHOWWINDOW;
     si.lpTitle = (LPWSTR) LAUNCHER_APP_ID;
     // STARTF_TITLEISAPPID doesn't have have any effect if bash is

@@ -341,6 +341,8 @@ class DesktopEntry:
 
                     #define LAUNCHER_POSTINST L"{postinst_sh}"
                     #define LAUNCHER_USE_HELPER {use_helper}
+                    #define LAUNCHER_NATIVE_MSYSTEM L"{native_msystem}"
+                    #define LAUNCHER_NATIVE_BIN_SUBPATH L"{native_bin_subpath}"
 
                     const BOOL LAUNCHER_USE_TERMINAL = {use_terminal};
                     LPCWSTR LAUNCHER_RESOLVED_EXE = L"{resolved_exe}";
@@ -352,6 +354,10 @@ class DesktopEntry:
                     postinst_sh=c_escape(postinst_sh),
                     use_terminal=int(self._terminal),
                     use_helper=int(use_helper),
+                    native_msystem=c_escape(bundle.msystem.value),
+                    native_bin_subpath=c_escape(
+                        "\\" + bundle.msystem.subdir + "\\bin",
+                    ),
                     app_id=c_escape(app_id),
                     resolved_exe=c_escape(resolved_exe),
                     state_file=c_escape(consts.LAUNCHER_LOCATION_STATE_FILE),
@@ -372,7 +378,8 @@ class DesktopEntry:
             c_path = os.path.join(tmpdir, c_basename)
             shutil.copy(orig_c_path, c_path)
             subprocess.check_call(
-                ["gcc", "-municode", "-std=c11", "-c", c_basename],
+                [bundle.msystem.compiler, "-municode", "-std=c11",
+                 "-c", c_basename],
                 cwd=tmpdir,
             )
             o_basename = self._basename + ".o"
@@ -409,7 +416,10 @@ class DesktopEntry:
                         if os.path.exists(ico_o_path):
                             objects.append(ico_o)
 
-            link_cmd = ["gcc", "-municode", "-std=c11", "-mwindows", "-o"]
+            link_cmd = [
+                bundle.msystem.compiler,
+                "-municode", "-std=c11", "-mwindows", "-o",
+            ]
             link_cmd.append(exe_basename)
             link_cmd.extend(objects)
             subprocess.check_call(

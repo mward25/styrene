@@ -42,27 +42,19 @@ logger = logging.getLogger(__name__)
 # Consts:
 
 RUNTIME_DEPENDENCIES = {
-    consts.MSYSTEM.MINGW64: [
-        "mingw-w64-x86_64-gcc",
-        "mingw-w64-x86_64-nsis",
-        "mingw-w64-x86_64-binutils",
-    ],
-    consts.MSYSTEM.MINGW32: [
-        "mingw-w64-i686-gcc",
-        "mingw-w64-i686-nsis",
-        "mingw-w64-i686-binutils",
-    ],
+    msystem: [
+        msystem.package_name_prefix + msystem.compiler,
+        msystem.package_name_prefix + "nsis",
+        msystem.package_name_prefix + "binutils",
+    ]
+    for msystem in consts.MSYSTEM
 }
 
+# Using these ensures that the Cygwin-style packages match
+# the deployment architecture.
 ARCH_OPTS = {
-    # Using these ensures that the Cygwin-style packages match
-    # the deployment architecture.
-    consts.MSYSTEM.MINGW64: [
-        "--arch", "x86_64",
-    ],
-    consts.MSYSTEM.MINGW32: [
-        "--arch", "i686",
-    ],
+    msystem: ["--arch", msystem.arch]
+    for msystem in consts.MSYSTEM
 }
 
 
@@ -283,7 +275,7 @@ class NativeBundle:
         d = self._section.get("display_name", None)
         if d:
             d = d.strip()
-            if self.msystem != consts.MSYSTEM.MINGW64:
+            if self.msystem.bits != 64:
                 d += " (w32)"
                 # Win64 is the norm now, 32 bit is weird & old
         else:
@@ -662,7 +654,7 @@ class NativeBundle:
             "usr/bin/msys-2*.dll",
             "usr/bin/msys-gcc*.dll",
             "usr/bin/msys-iconv-*.dll",
-            "mingw*/bin/win7appid.exe",
+            "%s/bin/win7appid.exe" % (self.msystem.subdir,),
         ])
         if options.output_dir:
             # To support re-runs with the same output tree,

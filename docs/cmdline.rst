@@ -7,8 +7,10 @@ by bundling together MSYS2 packages.
 Usage
 -----
 
-Styrene must be be run from one of the MINGW32 or MINGW64 shells
-installed by an MSYS2 environment.
+Styrene must be be run from one of the native build shells
+installed by an MSYS2 environment: MINGW32, MINGW64, CLANG32,
+UCRT64, CLANG64 or CLANGARM64.
+See https://www.msys2.org/docs/environments/ for details of each.
 
 1. ::
 

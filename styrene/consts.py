@@ -51,16 +51,24 @@ class MSYSTEM (enum.Enum):
     """Native-Windows build targets in an MSYS2 insllation.
 
     Each enumeration member corresponds to a value for the MSYSTEM
-    environment variable that refers to one of the two native-Windows
+    environment variable that refers to one of the native-Windows
     build targets on an MSYS2 installation.
 
     Enumeration members have additional properties in addition to the
     normal enum stuff.
 
+    See https://www.msys2.org/docs/environments/ for the canonical
+    list of environments (including the legacy ones) and their
+    prefixes, toolchains, architectures and C/C++ runtime libraries.
+
     """
 
     MINGW64 = "MINGW64"
     MINGW32 = "MINGW32"
+    CLANG32 = "CLANG32"
+    UCRT64 = "UCRT64"
+    CLANG64 = "CLANG64"
+    CLANGARM64 = "CLANGARM64"
 
     # Class convenience methods:
 
@@ -95,6 +103,10 @@ class MSYSTEM (enum.Enum):
         return {
             MSYSTEM.MINGW64: "mingw64",
             MSYSTEM.MINGW32: "mingw32",
+            MSYSTEM.CLANG32: "clang32",
+            MSYSTEM.UCRT64: "ucrt64",
+            MSYSTEM.CLANG64: "clang64",
+            MSYSTEM.CLANGARM64: "clangarm64",
         }[self]
 
     @property
@@ -103,25 +115,59 @@ class MSYSTEM (enum.Enum):
         return {
             MSYSTEM.MINGW64: 64,
             MSYSTEM.MINGW32: 32,
+            MSYSTEM.CLANG32: 32,
+            MSYSTEM.UCRT64: 64,
+            MSYSTEM.CLANG64: 64,
+            MSYSTEM.CLANGARM64: 64,
         }[self]
 
     @property
     def arch(self):
-        """CPU architecture code, either "x86_64" or "i686"."""
+        """CPU architecture code, e.g. "x86_64", "i686" or "aarch64"."""
         return {
             MSYSTEM.MINGW64: "x86_64",
             MSYSTEM.MINGW32: "i686",
+            MSYSTEM.CLANG32: "i686",
+            MSYSTEM.UCRT64: "x86_64",
+            MSYSTEM.CLANG64: "x86_64",
+            MSYSTEM.CLANGARM64: "aarch64",
+        }[self]
+
+    @property
+    def compiler(self):
+        """Native compiler executable used to build launcher stubs."""
+        return {
+            MSYSTEM.MINGW64: "gcc",
+            MSYSTEM.MINGW32: "gcc",
+            MSYSTEM.CLANG32: "clang",
+            MSYSTEM.UCRT64: "gcc",
+            MSYSTEM.CLANG64: "clang",
+            MSYSTEM.CLANGARM64: "clang",
         }[self]
 
     @property
     def package_name_prefix(self):
         """Name prefix for pacman packages"""
-        return "mingw-w64-%s-" % (self.arch,)
+        return {
+            MSYSTEM.MINGW64: "mingw-w64-x86_64-",
+            MSYSTEM.MINGW32: "mingw-w64-i686-",
+            MSYSTEM.CLANG32: "mingw-w64-clang-i686-",
+            MSYSTEM.UCRT64: "mingw-w64-ucrt-x86_64-",
+            MSYSTEM.CLANG64: "mingw-w64-clang-x86_64-",
+            MSYSTEM.CLANGARM64: "mingw-w64-clang-aarch64-",
+        }[self]
 
     @property
     def bundle_name_suffix(self):
         """Name suffix for generated bundles."""
-        return "-w%02d" % (self.bits,)
+        return {
+            MSYSTEM.MINGW64: "-w64",
+            MSYSTEM.MINGW32: "-w32",
+            MSYSTEM.CLANG32: "-clang32",
+            MSYSTEM.UCRT64: "-ucrt64",
+            MSYSTEM.CLANG64: "-clang64",
+            MSYSTEM.CLANGARM64: "-clangarm64",
+        }[self]
 
     @property
     def substs(self):
